@@ -295,9 +295,9 @@ input:focus,select:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(24
       <section class="section">
         <h2 class="section-title">Documentos</h2>
         <div class="grid">
-          <div class="field"><label for="order">Pedido do cliente</label><input id="order" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.odt,.ods,image/*"><div class="current" data-current="order"></div></div>
-          <div class="field"><label for="proposalDoc">Proposta enviada</label><input id="proposalDoc" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.odt,.ods,image/*"><div class="current" data-current="proposalDoc"></div></div>
-          <div class="field"><label for="checklist">Check list</label><input id="checklist" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.odt,.ods,image/*"><div class="current" data-current="checklist"></div></div>
+          <div class="field"><label for="order">Pedido do cliente</label><input id="order" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.odt,.ods,.htm,.html,image/*"><div class="current" data-current="order"></div></div>
+          <div class="field"><label for="proposalDoc">Proposta enviada</label><input id="proposalDoc" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.odt,.ods,.htm,.html,image/*"><div class="current" data-current="proposalDoc"></div></div>
+          <div class="field"><label for="checklist">Check list</label><input id="checklist" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.odt,.ods,.htm,.html,image/*"><div class="current" data-current="checklist"></div></div>
         </div>
       </section>
       <div class="actions">
@@ -459,6 +459,7 @@ function explain(error) {
   if (code === '42P01' || code === 'PGRST205' || /relation .* does not exist|Could not find the table/i.test(text)) tip = 'A tabela não existe. Rode o script SQL de configuração no Supabase (SQL Editor).';
   else if (code === '42703' || code === 'PGRST204' || /column .* does not exist|Could not find the .* column/i.test(text)) tip = 'Falta uma coluna nova. Rode o script SQL de configuração no Supabase (SQL Editor).';
   else if (code === '42501' || /row-level security|permission denied|violates row/i.test(text)) tip = 'Sem permissão (RLS). Rode o script SQL de configuração e confirme que você está logado.';
+  else if (/mime type|not supported|invalid_mime|unsupported/i.test(text)) tip = 'O bucket "anexos" não aceita esse tipo de arquivo. No Supabase: Storage > anexos > Edit bucket > deixe "Allowed MIME types" vazio (ou inclua text/html).';
   else if (/bucket not found/i.test(text)) tip = 'O bucket "anexos" não existe. Crie-o em Storage (privado) ou rode o script SQL.';
   else if (/jwt|token.*expired|not authenticated/i.test(text)) tip = 'Sua sessão expirou. Clique em Sair e entre de novo.';
   else if (/failed to fetch|networkerror|load failed/i.test(text)) tip = 'Falha de conexão com o Supabase. Verifique a internet e se o projeto não está pausado.';
