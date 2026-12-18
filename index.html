@@ -235,6 +235,42 @@ input:focus,select:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(24
 @media(max-width:900px){#stats{width:34px}.st-rail{width:34px}.st-panel{left:34px;width:calc(min(100vw,420px) - 34px)}#stats:hover,#stats:focus-within,#stats.pinned{width:min(100vw,420px)}body{padding-left:34px}}
 @media(prefers-reduced-motion:reduce){#stats,.st-panel,.chart .bar{transition:none}}
 
+
+/* ===== cards um pouco maiores (logo maior) ===== */
+.cards{grid-template-columns:repeat(auto-fill,minmax(208px,1fr));gap:20px}
+.card{aspect-ratio:1/1.08}
+.card .thumb{margin:4px 8px 0}
+.card .c-foot{padding:3px 11px 8px}
+@media(max-width:620px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+
+/* ===== PTAX, meta e dólar ===== */
+.ptx{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#f7f9fc}
+.ptx small{display:block;font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
+.ptx b{font-size:18px;color:var(--navy);margin-right:8px}
+.ptx span{font-size:11px;color:var(--muted)}
+.ptx button{flex:none;border:1px solid #d8dee8;background:#fff;border-radius:8px;width:32px;height:32px;cursor:pointer;color:var(--navy);font-size:16px}
+.ptx-warn{margin:-6px 0 12px;font-size:11px;color:#9a5b00;font-weight:600}
+.gm{margin-bottom:14px;padding:13px 14px;border:1px solid var(--line);border-left:5px solid var(--orange);border-radius:12px;background:#fff}
+.gm.hit{border-left-color:#2f9e5e;background:#f1faf4}
+.gm-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gm-top small{font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.gm-edit{border:0;background:none;color:var(--navy);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer}
+.gm-status{margin-top:6px;font-size:15px;font-weight:800;color:#d9640f}
+.gm.hit .gm-status{color:#22643a}
+.gm-bar{height:9px;border-radius:99px;background:#e9edf4;overflow:hidden;margin:10px 0 8px}
+.gm-bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--orange);transition:width .5s}
+.gm.hit .gm-bar i{background:#2f9e5e}
+.gm-nums{font-size:11.5px;color:#566174;line-height:1.5}
+.year-total em{display:block;font-style:normal;margin-top:3px;font-size:15px;font-weight:700;color:#ffc79e}
+.st-sec-row{display:flex;align-items:center;justify-content:space-between}
+.cur-seg{display:inline-flex;border:1px solid #d8dee8;border-radius:8px;overflow:hidden}
+.cur-seg button{border:0;background:#fff;padding:4px 10px;font-size:11px;font-weight:700;color:#566174;cursor:pointer;letter-spacing:0;text-transform:none}
+.cur-seg button.active{background:var(--navy);color:#fff}
+.chart .bars{position:relative}
+.chart .gline{position:absolute;left:-3px;right:-3px;height:0;border-top:2px dashed #2f9e5e;pointer-events:none}
+.legend .dash{display:inline-block;width:14px;height:0;border-top:2px dashed #2f9e5e;margin-right:5px;vertical-align:3px}
+.st-table td.hit{color:#22643a;font-weight:700}
+.st-table td.low{color:#9a5b00}
 </style>
 </head>
 <body class="locked">
@@ -360,11 +396,15 @@ input:focus,select:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(24
   <button type="button" class="st-rail" id="statsRail" aria-label="Estatísticas"><div class="mini" id="statsMini"></div><span class="lbl">ESTATÍSTICAS</span><span></span></button>
   <div class="st-panel">
     <div class="st-head"><h3>Minhas vendas</h3><select id="statYear" aria-label="Ano"></select></div>
-    <div class="year-total"><small id="yearLabel">Total do ano</small><b id="yearValue">R$ 0,00</b></div>
-    <div class="st-sec">Vendido por mês</div>
+    <div class="ptx"><div><small>PTAX · Banco Central (venda)</small><b id="ptxValue">—</b><span id="ptxDate"></span></div><button type="button" id="ptxRefresh" title="Atualizar PTAX" aria-label="Atualizar PTAX">&#8635;</button></div>
+    <div class="ptx-warn hidden" id="ptxWarn"></div>
+    <div class="gm" id="gmBox"><div class="gm-top"><small id="gmTitle">Meta do mês</small><button type="button" class="gm-edit" id="gmEdit">Alterar meta</button></div><div class="gm-status" id="gmStatus">—</div><div class="gm-bar"><i id="gmFill"></i></div><div class="gm-nums" id="gmNums"></div></div>
+    <div class="year-total"><small id="yearLabel">Total do ano</small><b id="yearValue">R$ 0,00</b><em id="yearUsd"></em></div>
+    <div class="st-sec st-sec-row"><span>Vendido por mês</span><span class="cur-seg"><button type="button" data-cur="BRL">R$</button><button type="button" data-cur="USD" class="active">US$</button></span></div>
     <div class="chart" id="statChart"></div>
-    <table class="st-table"><thead><tr><th>Mês</th><th>Vendido</th></tr></thead><tbody id="statRows"></tbody></table>
-    <p class="st-note">Soma do valor fechado dos pedidos que você mesmo abriu (os abertos para outra pessoa ficam de fora). O mês vem da data do PV; sem ela, da data da negociação.</p>
+    <div class="legend" id="statLegend"></div>
+    <table class="st-table"><thead><tr><th>Mês</th><th>R$</th><th>US$</th><th>Meta</th></tr></thead><tbody id="statRows"></tbody><tfoot id="statFoot"></tfoot></table>
+    <p class="st-note">Só entram os pedidos que você mesmo abriu (os abertos para outra pessoa ficam de fora). O mês vem da data do PV; sem ela, da data da negociação. Em dólar, cada pedido é convertido pela PTAX de venda do Banco Central da própria data (ou do último dia útil anterior). A meta é mensal, em US$, e fica salva neste navegador.</p>
   </div>
 </aside>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -513,6 +553,7 @@ async function load() {
   try { logoUrls = await sign([...new Set([...records.map(logoPathOf), ...companies.map(x => x.logoPath)].filter(Boolean))]); } catch (e) { logoUrls = {}; }
   render();
   renderStats();
+  refreshPtax();
   renderCompanies();
   loadCities();
   if (c.error) message('Não foi possível carregar as empresas: ' + explain(c.error), true);
@@ -924,45 +965,142 @@ function toNumber(value) {
   return Number.isFinite(n) ? n : 0;
 }
 const brl = n => n.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+const tiny = n => n >= 1e6 ? (n / 1e6).toLocaleString('pt-BR', {maximumFractionDigits:1}) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n));
 function compact(n) {
   if (n >= 1e6) return (n / 1e6).toLocaleString('pt-BR', {maximumFractionDigits:1}) + ' mi';
   if (n >= 1e3) return (n / 1e3).toLocaleString('pt-BR', {maximumFractionDigits:1}) + ' mil';
   return n.toLocaleString('pt-BR', {maximumFractionDigits:0});
 }
-function monthKey(r) {
+function recDate(r) {
   const d = r.pvDate || r.date || (r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : '');
-  return /^\d{4}-\d{2}/.test(d) ? d.slice(0, 7) : null;
+  return /^\d{4}-\d{2}-\d{2}/.test(d) ? d.slice(0, 10) : null;
 }
+function monthKey(r) { const d = recDate(r); return d ? d.slice(0, 7) : null; }
+const MES_LONGO = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const usdFmt = (n, dec = 0) => 'US$ ' + n.toLocaleString('en-US', {minimumFractionDigits:dec, maximumFractionDigits:dec});
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+// ===== PTAX (Banco Central) e meta em dólar =====
+const PTAX_URL = 'https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarPeriodo(dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)';
+const PTAX_KEY = 'instruval_ptax_v1', GOAL_KEY = 'instruval_meta_usd', GOAL_DEFAULT = 86653;
+let ptax = new Map(), ptaxFrom = null, ptaxStatus = {ok:null}, statCur = 'USD';
+let goalUsd = Number(lsGet(GOAL_KEY)) > 0 ? Number(lsGet(GOAL_KEY)) : GOAL_DEFAULT;
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const bcbDate = d => d.slice(5, 7) + '-' + d.slice(8, 10) + '-' + d.slice(0, 4);
+const addDays = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return ymd(x); };
+try { const c = JSON.parse(lsGet(PTAX_KEY)); if (c && c.rates) { ptax = new Map(Object.entries(c.rates)); ptaxFrom = c.from || null; } } catch (e) {}
+function rateFor(d) {
+  if (!d) return null;
+  for (let i = 0; i <= 10; i++) { const k = addDays(d, -i), v = ptax.get(k); if (v) return {rate:v[0], date:k}; }
+  return null;
+}
+async function refreshPtax() {
+  if (!signedIn) return;
+  const today = ymd(new Date());
+  const oldest = records.filter(r => r.openedFor !== 'Sim').map(recDate).filter(Boolean).sort()[0] || today;
+  const need = addDays(oldest, -10);
+  let from = need;
+  if (ptaxFrom && ptaxFrom <= need && ptax.size) from = addDays([...ptax.keys()].sort().pop(), -5);
+  const url = PTAX_URL + "?@dataInicial='" + bcbDate(from) + "'&@dataFinalCotacao='" + bcbDate(today) + "'&$orderby=dataHoraCotacao%20asc&$top=10000&$format=json";
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rows = (await res.json()).value || [], best = {};
+    rows.forEach(x => {
+      const t = String(x.dataHoraCotacao || ''), d = t.slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !(x.cotacaoVenda > 0)) return;
+      if (!best[d] || t > best[d][2]) best[d] = [x.cotacaoVenda, x.cotacaoCompra, t];
+    });
+    Object.entries(best).forEach(([d, v]) => ptax.set(d, v));
+    ptaxFrom = ptaxFrom && ptaxFrom < from ? ptaxFrom : from;
+    lsSet(PTAX_KEY, JSON.stringify({rates:Object.fromEntries(ptax), from:ptaxFrom}));
+    ptaxStatus = {ok:true};
+  } catch (e) { console.error('PTAX:', e); ptaxStatus = {ok:false, error:e.message}; }
+  renderStats();
+}
+setInterval(() => { if (!document.hidden) refreshPtax(); }, 30 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshPtax(); });
+$('ptxRefresh').addEventListener('click', refreshPtax);
+function parseLoose(text) {
+  const t = String(text).replace(/[^\d.,]/g, ''), sep = Math.max(t.lastIndexOf(','), t.lastIndexOf('.'));
+  if (sep < 0) return Number(t);
+  const kinds = new Set(t.match(/[.,]/g));
+  if (kinds.size === 1 && t.length - sep - 1 === 3) return Number(t.replace(/[.,]/g, ''));
+  return Number(t.slice(0, sep).replace(/[.,]/g, '') + '.' + t.slice(sep + 1));
+}
+$('gmEdit').addEventListener('click', () => {
+  const text = prompt('Meta mensal em US$ (ex.: 86653):', String(goalUsd));
+  if (text === null) return;
+  const v = parseLoose(text);
+  if (!(v > 0)) { alert('Valor inválido.'); return; }
+  goalUsd = v; lsSet(GOAL_KEY, String(v)); renderStats();
+});
+document.querySelectorAll('.cur-seg button').forEach(b => b.addEventListener('click', () => { statCur = b.dataset.cur; renderStats(); }));
+
 function renderStats() {
-  const mine = records.filter(r => r.openedFor !== 'Sim').map(r => ({key:monthKey(r), closed:toNumber(r.closed)})).filter(r => r.key);
+  const mine = records.filter(r => r.openedFor !== 'Sim').map(r => {
+    const date = recDate(r), closed = toNumber(r.closed), rt = date ? rateFor(date) : null;
+    return {key:date && date.slice(0, 7), closed, usd:rt ? closed / rt.rate : null};
+  }).filter(r => r.key);
+  const hasRates = ptax.size > 0, today = ymd(new Date());
+
+  // PTAX do dia
+  const lastKey = [...ptax.keys()].sort().pop(), last = lastKey && ptax.get(lastKey);
+  $('ptxValue').textContent = last ? 'R$ ' + Number(last[0]).toLocaleString('pt-BR', {minimumFractionDigits:4, maximumFractionDigits:4}) : '—';
+  $('ptxDate').textContent = last ? (lastKey === today ? 'hoje' : 'de ' + formatDate(lastKey)) + ' · ' + String(last[2]).slice(11, 16) : (ptaxStatus.ok === null ? 'consultando...' : '');
+  const warn = $('ptxWarn');
+  warn.classList.toggle('hidden', ptaxStatus.ok !== false);
+  warn.textContent = ptaxStatus.ok === false ? (hasRates ? 'Sem conexão com o Banco Central — usando as últimas PTAX salvas.' : 'Não consegui consultar a PTAX do Banco Central. Os valores em dólar aparecem quando a conexão voltar.') : '';
+
+  // meta do mês atual
+  const nowKey = today.slice(0, 7), curUsd = mine.filter(r => r.key === nowKey && r.usd != null).reduce((t, r) => t + r.usd, 0);
+  const pct = goalUsd ? curUsd / goalUsd * 100 : 0, hit = hasRates && pct >= 100, box = $('gmBox');
+  box.classList.toggle('hit', hit);
+  $('gmTitle').textContent = 'Meta de ' + MES_LONGO[Number(nowKey.slice(5)) - 1] + ' · ' + usdFmt(goalUsd);
+  $('gmFill').style.width = Math.min(100, pct) + '%';
+  if (!hasRates) { $('gmStatus').textContent = 'Aguardando a PTAX do Banco Central...'; $('gmNums').textContent = ''; }
+  else {
+    $('gmStatus').textContent = hit ? '✅ Meta batida!' : '⏳ Meta ainda não batida';
+    const diff = Math.abs(goalUsd - curUsd), rate = last ? Number(last[0]) : 0;
+    $('gmNums').textContent = 'Vendido: ' + usdFmt(curUsd) + ' (' + Math.round(pct) + '% da meta) · ' + (hit ? 'acima da meta: ' + usdFmt(diff) : 'faltam ' + usdFmt(diff) + (rate ? ' (≈ ' + brl(diff * rate) + ' na PTAX de hoje)' : ''));
+  }
+
+  // ano, gráfico e tabela
   const years = [...new Set(mine.map(r => r.key.slice(0, 4)))].sort().reverse();
-  const select = $('statYear');
-  const current = select.value;
+  const select = $('statYear'), current = select.value;
   select.replaceChildren(el('option', {value:'all', textContent:'Todos os anos'}), ...years.map(y => el('option', {value:y, textContent:y})));
   select.value = statChosen && (current === 'all' || years.includes(current)) ? current : (years[0] || 'all');
-  const year = select.value;
-  const used = year === 'all' ? mine : mine.filter(r => r.key.startsWith(year));
-  const byMonth = new Map();
-  used.forEach(r => byMonth.set(r.key, (byMonth.get(r.key) || 0) + r.closed));
-  let keys = [...byMonth.keys()].sort();
+  const year = select.value, used = year === 'all' ? mine : mine.filter(r => r.key.startsWith(year));
+  const brlBy = new Map(), usdBy = new Map();
+  used.forEach(r => { brlBy.set(r.key, (brlBy.get(r.key) || 0) + r.closed); if (r.usd != null) usdBy.set(r.key, (usdBy.get(r.key) || 0) + r.usd); });
+  let keys = [...brlBy.keys()].sort();
   if (year !== 'all') keys = MONTHS.map((_, i) => year + '-' + String(i + 1).padStart(2, '0'));
   const label = k => MONTHS[Number(k.slice(5)) - 1] + (year === 'all' ? '/' + k.slice(2, 4) : '');
-  const total = used.reduce((t, r) => t + r.closed, 0);
+  const totalBrl = used.reduce((t, r) => t + r.closed, 0), totalUsd = [...usdBy.values()].reduce((t, v) => t + v, 0);
   $('yearLabel').textContent = year === 'all' ? 'Total geral vendido' : 'Total vendido em ' + year;
-  $('yearValue').textContent = brl(total);
-  const max = Math.max(1, ...keys.map(k => byMonth.get(k) || 0));
+  $('yearValue').textContent = brl(totalBrl);
+  $('yearUsd').textContent = hasRates ? '≈ ' + usdFmt(totalUsd) : 'US$ — (aguardando PTAX)';
+  document.querySelectorAll('.cur-seg button').forEach(b => b.classList.toggle('active', b.dataset.cur === statCur));
+
+  const by = statCur === 'USD' ? usdBy : brlBy, showGoal = statCur === 'USD' && hasRates;
+  const max = Math.max(1, ...keys.map(k => by.get(k) || 0), showGoal ? goalUsd : 0);
   $('statChart').replaceChildren(...keys.map(k => {
-    const value = byMonth.get(k) || 0;
-    return el('div', {className:'col', title:label(k) + ': ' + brl(value)},
-      el('div', {className:'val', textContent:value ? compact(value) : ''}),
-      el('div', {className:'bars'}, el('div', {className:'bar v', style:'height:' + (value / max * 100) + '%'})),
-      el('div', {className:'m', textContent:label(k)}));
+    const value = by.get(k) || 0, bars = el('div', {className:'bars'}, el('div', {className:'bar v', style:'height:' + (value / max * 100) + '%'}));
+    if (showGoal) bars.append(el('div', {className:'gline', style:'bottom:' + (goalUsd / max * 100) + '%'}));
+    return el('div', {className:'col', title:label(k) + ': ' + brl(brlBy.get(k) || 0) + (hasRates ? ' · ' + usdFmt(usdBy.get(k) || 0) : '')},
+      el('div', {className:'val', textContent:value ? tiny(value) : ''}), bars, el('div', {className:'m', textContent:label(k)}));
   }));
   if (!keys.length) $('statChart').replaceChildren(el('div', {className:'hint', textContent:'Sem pedidos ainda.'}));
-  $('statRows').replaceChildren(...keys.filter(k => byMonth.has(k) || year !== 'all').map(k => el('tr', {}, el('td', {textContent:label(k)}), el('td', {textContent:brl(byMonth.get(k) || 0)}))));
-  const last = [...byMonth.keys()].sort().slice(-6);
-  const top = Math.max(1, ...last.map(k => byMonth.get(k)));
-  $('statsMini').replaceChildren(...last.map(k => el('i', {style:'height:' + Math.max(3, byMonth.get(k) / top * 40) + 'px'})));
+  $('statLegend').innerHTML = '<span><i style="background:var(--orange)"></i>Vendido (' + (statCur === 'USD' ? 'US$' : 'R$') + ')</span>' + (showGoal ? '<span><span class="dash"></span>Meta ' + usdFmt(goalUsd) + '</span>' : '');
+  $('statRows').replaceChildren(...keys.filter(k => brlBy.has(k) || (year !== 'all' && k <= today.slice(0, 7))).map(k => {
+    const u = usdBy.get(k) || 0, pc = hasRates ? u / goalUsd * 100 : null;
+    return el('tr', {}, el('td', {textContent:label(k)}), el('td', {textContent:brl(brlBy.get(k) || 0)}), el('td', {textContent:hasRates ? usdFmt(u) : '—'}),
+      el('td', {className:pc == null ? '' : (pc >= 100 ? 'hit' : (brlBy.has(k) ? 'low' : '')), textContent:pc == null || !brlBy.has(k) ? '—' : Math.round(pc) + '%' + (pc >= 100 ? ' ✓' : '')}));
+  }));
+  $('statFoot').replaceChildren(el('tr', {}, el('td', {textContent:'Total'}), el('td', {textContent:brl(totalBrl)}), el('td', {textContent:hasRates ? usdFmt(totalUsd) : '—'}), el('td')));
+  const lastSix = [...brlBy.keys()].sort().slice(-6), topMini = Math.max(1, ...lastSix.map(k => brlBy.get(k)));
+  $('statsMini').replaceChildren(...lastSix.map(k => el('i', {style:'height:' + Math.max(3, brlBy.get(k) / topMini * 40) + 'px'})));
 }
 let statChosen = false;
 $('statYear').addEventListener('change', () => { statChosen = true; renderStats(); });
